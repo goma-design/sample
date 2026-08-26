@@ -188,10 +188,12 @@
 
                     <ComboBox x:Name="IntervalComboBox"
                               Margin="0,8,0,0"
-                              SelectedIndex="2"
+                              SelectedIndex="3"
                               Style="{StaticResource SettingComboBox}">
                         <ComboBoxItem Content="再通知しない"
                                       Tag="0"/>
+                        <ComboBoxItem Content="1分ごと（動作確認用）"
+                                      Tag="1"/>              
                         <ComboBoxItem Content="15分ごと"
                                       Tag="15"/>
                         <ComboBoxItem Content="30分ごと"
