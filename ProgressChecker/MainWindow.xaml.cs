@@ -809,6 +809,15 @@ using var workbook =
 
             return;
         }
+        if (NotificationService
+            .ShowOverdueNotification(result))
+        {
+            SettingsStatusText.Text =
+                $"Windows通知を送信しました " +
+                $"{DateTime.Now:HH:mm}";
+
+            return;
+        }
 
         string itemDetails = string.Join(
             "\n\n",
