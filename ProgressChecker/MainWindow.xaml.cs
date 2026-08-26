@@ -391,8 +391,14 @@ public partial class MainWindow : Window
 
         try
         {
-            using var workbook =
-                new XLWorkbook(_settings.ExcelPath);
+            using var fileStream = new FileStream(
+    _settings.ExcelPath,
+    FileMode.Open,
+    FileAccess.Read,
+    FileShare.ReadWrite);
+
+using var workbook =
+    new XLWorkbook(fileStream);
 
             List<string> sheetNames =
                 workbook.Worksheets
@@ -752,20 +758,37 @@ public partial class MainWindow : Window
     }
 
     private void CheckNowButton_Click(
-        object sender,
-        RoutedEventArgs e)
+    object sender,
+    RoutedEventArgs e)
+{
+    if (!SelectedFileExists())
     {
-        if (!SelectedFileExists())
-        {
-            return;
-        }
+        return;
+    }
 
-        if (_settings.Scope == "Selected" &&
-            _settings.SelectedSheets.Count == 0)
+    if (_settings.Scope == "Selected" &&
+        _settings.SelectedSheets.Count == 0)
+    {
+        MessageBox.Show(
+            this,
+            "監視するシートを選択してください。",
+            "進捗チェッカー",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
+
+        return;
+    }
+
+    try
+    {
+        ExcelCheckResult result =
+            ExcelChecker.Check(_settings);
+
+        if (result.CheckedSheetCount == 0)
         {
             MessageBox.Show(
                 this,
-                "監視するシートを選択してください。",
+                "監視対象のシートが見つかりません。",
                 "進捗チェッカー",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -773,60 +796,59 @@ public partial class MainWindow : Window
             return;
         }
 
-        try
+        if (result.OverdueItems.Count == 0)
         {
-            using var workbook =
-                new XLWorkbook(_settings.ExcelPath);
-
-            List<string> allSheets =
-                workbook.Worksheets
-                    .Select(sheet => sheet.Name)
-                    .ToList();
-
-            List<string> targetSheets =
-                _settings.Scope == "All"
-                    ? allSheets
-                    : allSheets
-                        .Where(name =>
-                            _settings.SelectedSheets.Contains(
-                                name,
-                                StringComparer.OrdinalIgnoreCase))
-                        .ToList();
-
-            if (targetSheets.Count == 0)
-            {
-                MessageBox.Show(
-                    this,
-                    "監視対象のシートが見つかりません。",
-                    "進捗チェッカー",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
             MessageBox.Show(
                 this,
-                "設定を確認できました。" +
-                $"\n\n監視対象：{targetSheets.Count}シート" +
-                $"\n通知条件：入力日から{_settings.Days}日以上" +
-                $"\n再通知：{GetIntervalText()}",
+                $"確認が完了しました。\n\n" +
+                $"監視したシート：{result.CheckedSheetCount}枚\n" +
+                $"期限を超過した未完了案件：0件",
                 "進捗チェッカー",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
+
+            return;
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                this,
-                "Excelを確認できませんでした。" +
-                "\nExcelを閉じてから、もう一度お試しください。" +
-                $"\n\n{ex.Message}",
-                "進捗チェッカー",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-        }
+
+        string itemDetails = string.Join(
+            "\n\n",
+            result.OverdueItems
+                .Take(10)
+                .Select(item =>
+                    $"■ {item.SheetName}・{item.RowNumber}行目\n" +
+                    $"入力日：{item.InputDate:yyyy/MM/dd} " +
+                    $"（{item.ElapsedDays}日経過）\n" +
+                    $"状態：{item.Status}\n" +
+                    $"内容：{item.Summary}"));
+
+        string remainingText =
+            result.OverdueItems.Count > 10
+                ? $"\n\nほか" +
+                  $"{result.OverdueItems.Count - 10}件あります。"
+                : "";
+
+        MessageBox.Show(
+            this,
+            $"期限を超過した未完了案件が" +
+            $"{result.OverdueItems.Count}件あります。\n\n" +
+            itemDetails +
+            remainingText,
+            "進捗チェッカー",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
     }
+    catch (Exception ex)
+    {
+        MessageBox.Show(
+            this,
+            "Excelを確認できませんでした。" +
+            "\nExcelを保存してから、もう一度お試しください。" +
+            $"\n\n{ex.Message}",
+            "進捗チェッカー",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+    }
+}
 
     private string GetIntervalText()
     {
