@@ -1,0 +1,168 @@
+﻿<Window x:Class="ProgressChecker.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="進捗チェッカー"
+        Height="560"
+        Width="820"
+        MinHeight="520"
+        MinWidth="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F6FB">
+
+    <Window.Resources>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,11"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1F2937"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="20,11"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="36">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="24"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="20"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- タイトル -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="進捗チェッカー"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="#172033"/>
+            <TextBlock Text="Excelの未完了案件を確認して、忘れないように通知します"
+                       Margin="0,7,0,0"
+                       FontSize="14"
+                       Foreground="#64748B"/>
+        </StackPanel>
+
+        <!-- 監視状態 -->
+        <Border Grid.Row="2"
+                Padding="22"
+                Background="White"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Ellipse Grid.Column="0"
+                         Width="16"
+                         Height="16"
+                         Fill="#F59E0B"/>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="監視するExcelファイル"
+                               FontSize="13"
+                               Foreground="#64748B"/>
+                    <TextBlock x:Name="SelectedFileText"
+                               Text="まだ選択されていません"
+                               Margin="0,6,0,0"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="#1F2937"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 設定内容 -->
+        <Border Grid.Row="4"
+                Padding="22"
+                Background="White"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="監視範囲"
+                               Foreground="#64748B"/>
+                    <TextBlock Text="全シート"
+                               Margin="0,7,0,0"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="#172033"/>
+                </StackPanel>
+
+                <Border Grid.Column="1"
+                        Margin="0,0,20,0"
+                        Background="#E2E8F0"/>
+
+                <StackPanel Grid.Column="2"
+                            Margin="20,0">
+                    <TextBlock Text="通知条件"
+                               Foreground="#64748B"/>
+                    <TextBlock Text="入力日から14日"
+                               Margin="0,7,0,0"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="#172033"/>
+                </StackPanel>
+
+                <Border Grid.Column="3"
+                        Margin="20,0,0,0"
+                        Background="#E2E8F0"/>
+
+                <StackPanel Grid.Column="4"
+                            Margin="20,0,0,0">
+                    <TextBlock Text="再通知"
+                               Foreground="#64748B"/>
+                    <TextBlock Text="30分ごと"
+                               Margin="0,7,0,0"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="#172033"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ボタン -->
+        <StackPanel Grid.Row="6"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button x:Name="OpenExcelButton"
+                    Content="Excelを開く"
+                    Margin="0,0,12,0"
+                    Style="{StaticResource SecondaryButton}"/>
+
+            <Button x:Name="CheckNowButton"
+                    Content="今すぐ確認"
+                    Margin="0,0,12,0"
+                    Style="{StaticResource SecondaryButton}"/>
+
+            <Button x:Name="SelectFileButton"
+                    Content="Excelファイルを選択"
+                    Style="{StaticResource PrimaryButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>
